@@ -1,0 +1,78 @@
+﻿'use client';
+
+import { useEffect, useState } from 'react';
+import MenuCard from '@/components/MenuCard';
+
+const categories = [
+  { key: 'all', label: '전체' },
+  { key: 'burger', label: '🍔 버거' },
+  { key: 'side', label: '🍟 사이드' },
+  { key: 'drink', label: '🥤 음료' },
+];
+
+export default function MenuBoard({ menus }) {
+  const [keyword, setKeyword] = useState('');
+  const [category, setCategory] = useState('all');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const filtered = menus
+    .filter((menu) => category === 'all' || menu.category === category)
+    .filter((menu) => menu.name.includes(keyword.trim()));
+
+  return (
+    <section>
+      <input
+        className="search"
+        type="text"
+        placeholder="메뉴 이름을 입력하세요"
+        value={keyword}
+        onChange={(e) => setKeyword(e.target.value)}
+      />
+
+      <div className="tabs">
+        {categories.map((cat) => (
+          <button
+            key={cat.key}
+            className={category === cat.key ? 'tab active' : 'tab'}
+            onClick={() => setCategory(cat.key)}
+          >
+            {cat.label}
+          </button>
+        ))}
+      </div>
+
+      {loading ? (
+        <p className="empty">메뉴를 불러오는 중입니다...</p>
+      ) : filtered.length === 0 ? (
+        <div className="empty-box">
+          <p className="empty">조건에 맞는 메뉴가 없습니다.</p>
+          <button
+            className="reset-btn"
+            onClick={() => {
+              setKeyword('');
+              setCategory('all');
+            }}
+          >
+            필터 초기화
+          </button>
+        </div>
+      ) : (
+        <>
+          <p>검색 결과 {filtered.length}개</p>
+          <div className="menu-grid">
+            {filtered.map((menu) => (
+              <MenuCard key={menu.id} {...menu} />
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
